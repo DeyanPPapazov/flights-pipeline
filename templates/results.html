@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Резултати</title>
+    <script src="{{ url_for('static', filename='index.js') }}"></script></head>
+<body>
+
+<h2>Филтри</h2>
+
+<label>Летище на излитане:</label>
+<select id="origin">
+    <option value="">Всички</option>
+    <option value="LBSF">София - LBSF</option>
+    <option value="LBPD">Пловдив - LBPD</option>
+    <option value="LBBG">Бургас - LBBG</option>
+    <option value="LBWN">Варна - LBWN</option>
+    <option value="LBGO">Г. Оряховица - LBGO</option>
+    <option value="LTFM">Истанбул - LTFM</option>
+    <option value="LTFJ">Истанбул - LTFJ</option>]
+    <option value="LTAI">Анталия - LTAI</option>
+</select>
+
+<label>
+    <input type="checkbox" id="regulated">
+    Само регулирани (C)
+</label>
+
+<hr>
+<div style = "display: flex; align-items: center; gap: 50px;">
+    <h3 id="count"></h3>
+    <h3 id="violation-count"></h3>
+    <div id="legend" style="margin-bottom: 10px;">
+    <span style="
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        background-color: #ffcccc;
+        border: 1px solid #999;
+        margin-right: 6px;
+        vertical-align: middle;
+    "></span>
+    <span>Нарушен полет</span>
+</div>
+
+<h3 id="count"></h3>
+</div>
+
+
+<table border="1">
+    <thead>
+        <tr id="table-head"></tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+</table>
+
+</body>
+</html>
