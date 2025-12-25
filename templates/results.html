@@ -3,13 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <title>Резултати</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='index.js') }}"></script></head>
 <body>
 
-<h2>Филтри</h2>
+<h2>Анализ на полети</h2>
 
 <label>Летище на излитане:</label>
 <select id="origin">
+    <option value="">Всички</option>
+    <option value="LBSF">София - LBSF</option>
+    <option value="LBPD">Пловдив - LBPD</option>
+    <option value="LBBG">Бургас - LBBG</option>
+    <option value="LBWN">Варна - LBWN</option>
+    <option value="LBGO">Г. Оряховица - LBGO</option>
+    <option value="LTFM">Истанбул - LTFM</option>
+    <option value="LTFJ">Истанбул - LTFJ</option>]
+    <option value="LTAI">Анталия - LTAI</option>
+</select>
+
+<label>Летище на кацане:</label>
+<select id="destination">
     <option value="">Всички</option>
     <option value="LBSF">София - LBSF</option>
     <option value="LBPD">Пловдив - LBPD</option>
@@ -31,6 +45,7 @@
     <h3 id="count"></h3>
     <h3 id="violation-count"></h3>
     <h3 id="fls-count"></h3>
+    <h3 id="regulated-count"></h3>
     <div id="legend" style="margin-bottom: 10px;">
     <span style="
         display: inline-block;
@@ -45,7 +60,7 @@
     </div>
 </div>
 
-<table border="1">
+<table class = "results-table">
     <thead>
         <tr id="table-head"></tr>
     </thead>

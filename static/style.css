@@ -1,0 +1,13 @@
+.results-table{
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid black;
+    padding: 5px;
+    
+}
+.results-table th,
+.results-table td {
+    border: 1px solid #333;      /* cell borders */
+    padding: 6px 10px;
+    text-align: center;
+}

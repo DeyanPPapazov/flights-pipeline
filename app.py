@@ -12,74 +12,82 @@ df = None
 def index():
     return render_template('index.html')
 
-# @app.route('/upload', methods=['POST'])
-# def upload_file():
-#     if 'file' not in request.files:
-#         return "No file part", 400
-#     file = request.files['file']
-#     if file.filename == '':
-#         return "No selected file", 400
-#     if file:
-#         filepath = os.path.join(UPLOAD_FOLDER, file.filename)
-#         file.save(filepath)
-#         df = pd.read_csv(
-#             filepath,
-#             sep=";",
-#             encoding="utf-8-sig"
-#         )
-#         result = {
-#         "row_count": len(df),
-#         "columns": list(df.columns),
-#         "preview": df.head(5).to_dict(orient="records")
-#         }
-#         return render_template("results.html", result=result)
-#     return "File upload failed", 500
-
-
-@app.route("/upload")
+@app.route('/upload', methods=['POST'])
 def upload_file():
     global df
 
-    filepath = os.path.join(UPLOAD_FOLDER, "flights.csv")
+    if 'file' not in request.files:
+        return "No file part", 400
+    file = request.files['file']
+    if file.filename == '':
+        return "No selected file", 400
 
-    df = pd.read_csv(
-        filepath,
-        sep=";",
-        encoding="utf-8-sig"
-    )
+    filepath = os.path.join(UPLOAD_FOLDER, file.filename)
+    file.save(filepath)
 
-    violated_col, delta_col = zip(*df.apply(
-    lambda row: check_window(
-        row["Планирано_излитане"],
-        row["Реално_излитане"]
-    ),
-    axis=1
-    ))
+    with open(filepath, "r", encoding="utf-8-sig") as f:
+        lines = f.readlines()
 
-    df["Нарушил"] = violated_col
-    df["Отклонение_минути"] = delta_col
-    base_columns = [
-    "Дата",
-    "Време_на_вход",
-    "Номер_на_полет",
-    "Отлети_от",
-    "Дестинация",
-    "Тип_самолет",
-    "Статус",
-    "Регулиран",
-    "Планирано_излитане",
-    "Реално_излитане"
-    ]
+    # 1) find header line
+    header_idx = next(i for i, line in enumerate(lines) if line.startswith("ENTRY,STA,ARCID"))
 
-    final_columns = base_columns + ["Нарушил", "Отклонение_минути"]
+    # 2) parse header columns exactly
+    header_cols = lines[header_idx].strip().split(",")
 
-    df = df[final_columns]
-    print(df.columns.tolist())
+    # 3) parse rows aligned to header length
+    parsed_rows = []
+    expected = len(header_cols)
+
+    for line in lines[header_idx + 1:]:
+        line = line.strip()
+        if not line:
+            continue
+
+        parts = line.split(",")
+
+        # pad or cut to match header length
+        if len(parts) < expected:
+            parts = parts + [""] * (expected - len(parts))
+        elif len(parts) > expected:
+            parts = parts[:expected]
+
+        parsed_rows.append(parts)
+
+    raw_df = pd.DataFrame(parsed_rows, columns=header_cols)
+
+    # 4) select only columns you need (exact names from file)
+    needed = ["ENTRY", "STA", "ARCID", "ATYP", "ADEP", "ADES", "MSG", "REGUL+", "E/CTOT", "A/TTOT"]
+    df = raw_df[needed].copy()
+
+    # 5) only departures from Bulgaria
+    df["ADEP"] = df["ADEP"].astype(str).str.strip()
+    df = df[df["ADEP"].str.startswith("LB", na=False)]
+
+    # 6) regulated if REGUL+ has something
+    df["REGUL+"] = df["REGUL+"].astype(str).str.strip()
+    df.loc[df["REGUL+"].isin(["", "nan", "None"]), "REGUL+"] = None
+
+    # 7) compute windows (safe)
+    def safe_check(planned, actual):
+        try:
+            return check_window(planned, actual)
+        except:
+            return ("Не", None)
+
+    res = df.apply(lambda r: safe_check(r["E/CTOT"], r["A/TTOT"]), axis=1, result_type="expand")
+    df["Нарушил"] = res[0]
+    df["Отклонение_минути"] = res[1]
+
+    # 8) fix JSON (NaN is invalid JSON)
+    df = df.replace({pd.NA: None})
+    df = df.where(pd.notna(df), None)
 
     return render_template("results.html")
 
 
 def parse_planned(planned_str):
+    if pd.isna(planned_str):
+        return None, None
     time_part = planned_str[:5]        # "09:20"
     kind = planned_str[-1]             # "C" or "E"
     planned_time = datetime.strptime(time_part, "%H:%M")
@@ -87,8 +95,10 @@ def parse_planned(planned_str):
 
 
 def check_window(planned_str, real_str):
+    if pd.isna(planned_str) or pd.isna(real_str):
+        return "Не", None
     planned_time, kind = parse_planned(planned_str)
-    real_time = datetime.strptime(real_str, "%H:%M")
+    real_time = datetime.strptime(real_str[:5], "%H:%M")
 
     if kind == "C":
         min_time = planned_time - timedelta(minutes=5)
@@ -111,17 +121,21 @@ def api_filter():
         return jsonify({"columns": [], "rows": []})
     origin = request.args.get("origin")
     regulated = request.args.get("regulated")
+    destination = request.args.get("destination")
 
     filtered = df.copy()
 
     if origin:
-        filtered = filtered[filtered["Отлети_от"] == origin]
+        filtered = filtered[filtered["ADEP"] == origin]
+
+    if destination:
+        filtered = filtered[filtered["ADES"] == destination]
 
     if regulated == "true":
         filtered = filtered[
-            filtered["Регулиран"].str.lower() == "да"
+            filtered["REGUL+"].notna() & (filtered["REGUL+"] != "")
         ]
-
+    filtered = filtered.where(pd.notna(filtered), None)
     return jsonify({
         "columns": list(filtered.columns),
         "rows": filtered.to_dict(orient="records")
