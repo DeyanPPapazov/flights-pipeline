@@ -40,18 +40,19 @@ def index():
 def upload_file():
     global df
 
-    filepath = os.path.join(UPLOAD_FOLDER, "flights.csv")
+    filepath = os.path.join(UPLOAD_FOLDER, "sofia 23122025.csv")
 
     df = pd.read_csv(
         filepath,
-        sep=";",
+        sep=",",
+        skiprows=9,
         encoding="utf-8-sig"
     )
-
+    print("Columns loaded:", df.columns.tolist())
     violated_col, delta_col = zip(*df.apply(
     lambda row: check_window(
-        row["Планирано_излитане"],
-        row["Реално_излитане"]
+        row["E/CTOT"],
+        row["A/TTOT"]
     ),
     axis=1
     ))
@@ -59,27 +60,28 @@ def upload_file():
     df["Нарушил"] = violated_col
     df["Отклонение_минути"] = delta_col
     base_columns = [
-    "Дата",
-    "Време_на_вход",
-    "Номер_на_полет",
-    "Отлети_от",
-    "Дестинация",
-    "Тип_самолет",
-    "Статус",
-    "Регулиран",
-    "Планирано_излитане",
-    "Реално_излитане"
+    "ENTRY",
+    "STA",
+    "ARCID",
+    "ATYP",
+    "ADEP",
+    "ADES",
+    "REGUL+",
+    "E/CTOT",
+    "A/TTOT"
     ]
 
     final_columns = base_columns + ["Нарушил", "Отклонение_минути"]
 
-    df = df[final_columns]
+    df = df.reindex(columns=final_columns)
     print(df.columns.tolist())
 
     return render_template("results.html")
 
 
 def parse_planned(planned_str):
+    if pd.isna(planned_str):
+        return None, None
     time_part = planned_str[:5]        # "09:20"
     kind = planned_str[-1]             # "C" or "E"
     planned_time = datetime.strptime(time_part, "%H:%M")
@@ -87,8 +89,10 @@ def parse_planned(planned_str):
 
 
 def check_window(planned_str, real_str):
+    if pd.isna(planned_str) or pd.isna(real_str):
+        return "Не", None
     planned_time, kind = parse_planned(planned_str)
-    real_time = datetime.strptime(real_str, "%H:%M")
+    real_time = datetime.strptime(real_str[:5], "%H:%M")
 
     if kind == "C":
         min_time = planned_time - timedelta(minutes=5)
@@ -115,13 +119,13 @@ def api_filter():
     filtered = df.copy()
 
     if origin:
-        filtered = filtered[filtered["Отлети_от"] == origin]
+        filtered = filtered[filtered["ADEP"] == origin]
 
     if regulated == "true":
         filtered = filtered[
-            filtered["Регулиран"].str.lower() == "да"
+            filtered["REGUL+"].notna() & (filtered["REGUL+"] != "")
         ]
-
+    filtered = filtered.where(pd.notna(filtered), None)
     return jsonify({
         "columns": list(filtered.columns),
         "rows": filtered.to_dict(orient="records")
