@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
             origin: origin,
             regulated: regulated
         });
-        
+
         const response = await fetch("/api/filter?" + params.toString());
         const data = await response.json();
 
@@ -20,16 +20,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const body = document.getElementById("table-body");
         const count = document.getElementById("count");
         const violationCount = document.getElementById("violation-count");
-        
-
+        const flsCount = document.getElementById("fls-count");
 
         head.innerHTML = "";
         body.innerHTML = "";
 
         count.textContent = `Брой полети: ${rows.length}`;
-        const violations = rows.filter(row => row["Нарушил"] === "Да").length;
-
-        violationCount.textContent = `Брой нарушени полети: ${violations}`;
+        violationCount.textContent = `Брой нарушени полети: ${rows.filter(row => row["Нарушил"] === "Да").length}`;
+        flsCount.textContent = `Брой FLS полети: ${rows.filter(row => row["Статус"] === "FLS").length}`;
 
         if (rows.length === 0) return;
 
@@ -48,6 +46,9 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if(row["Нарушил"] === "Да") {
                 tr.style.backgroundColor = "#f8d7da"; // Light red for violations
+            }
+            if(row["Статус"] === "FLS") {
+                tr.style.fontWeight = "bold"; // Bold for FLS status
             }
             body.appendChild(tr);
         });
