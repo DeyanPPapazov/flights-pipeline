@@ -2,10 +2,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadData() {
         const origin = document.getElementById("origin").value;
+        const destination = document.getElementById("destination").value;
         const regulated = document.getElementById("regulated").checked;
 
         const params = new URLSearchParams({
             origin: origin,
+            destination: destination,
             regulated: regulated
         });
 
@@ -21,13 +23,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const count = document.getElementById("count");
         const violationCount = document.getElementById("violation-count");
         const flsCount = document.getElementById("fls-count");
+        const regulatedCount = document.getElementById("regulated-count");
 
         head.innerHTML = "";
         body.innerHTML = "";
 
         count.textContent = `Брой полети: ${rows.length}`;
         violationCount.textContent = `Брой нарушени полети: ${rows.filter(row => row["Нарушил"] === "Да").length}`;
-        flsCount.textContent = `Брой FLS полети: ${rows.filter(row => row["Статус"] === "FLS").length}`;
+        flsCount.textContent = `Брой FLS полети: ${rows.filter(row => row["MSG"] === "FLS").length}`;
+        regulatedCount.textContent = `Брой регулирани полети: ${rows.filter(row => row["REGUL+"] !== null && row["REGUL+"] !== "").length}`;
 
         if (rows.length === 0) return;
 
@@ -47,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if(row["Нарушил"] === "Да") {
                 tr.style.backgroundColor = "#f8d7da"; // Light red for violations
             }
-            if(row["Статус"] === "FLS") {
+            if(row["MSG"] === "FLS") {
                 tr.style.fontWeight = "bold"; // Bold for FLS status
             }
             body.appendChild(tr);
@@ -56,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("origin").addEventListener("change", loadData);
     document.getElementById("regulated").addEventListener("change", loadData);
+    document.getElementById("destination").addEventListener("change", loadData);
 
     loadData();
 });
