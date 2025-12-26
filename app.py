@@ -96,16 +96,22 @@ def check_window(planned_str, real_str):
     planned_time, kind = parse_planned(planned_str)
     real_time = datetime.strptime(real_str[:5], "%H:%M")
 
-    if kind == "C":
-        min_time = planned_time - timedelta(minutes=5)
-        max_time = planned_time + timedelta(minutes=10)
-    else:  # E
-        min_time = planned_time - timedelta(minutes=15)
-        max_time = planned_time + timedelta(minutes=15)
-
     delta_minutes = int((real_time - planned_time).total_seconds() / 60)
 
-    violated = real_time < min_time or real_time > max_time
+
+    if delta_minutes < -360:  # more than 6 hours early → next day
+        real_time += timedelta(days=1)
+        delta_minutes = int((real_time - planned_time).total_seconds() / 60)
+
+    # Define windows
+    if kind == "C":
+        min_allowed = -5
+        max_allowed = 10
+    else:  # E
+        min_allowed = -15
+        max_allowed = 15
+
+    violated = not (min_allowed <= delta_minutes <= max_allowed)
 
     return ("Да" if violated else "Не"), delta_minutes
 
