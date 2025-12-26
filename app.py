@@ -59,10 +59,6 @@ def upload_file():
     needed = ["ENTRY", "STA", "ARCID", "ATYP", "ADEP", "ADES", "MSG", "REGUL+", "E/CTOT", "A/TTOT"]
     df = raw_df[needed].copy()
 
-    # 5) only departures from Bulgaria
-    df["ADEP"] = df["ADEP"].astype(str).str.strip()
-    df = df[df["ADEP"].str.startswith("LB", na=False)]
-
     # 6) regulated if REGUL+ has something
     df["REGUL+"] = df["REGUL+"].astype(str).str.strip()
     df.loc[df["REGUL+"].isin(["", "nan", "None"]), "REGUL+"] = None
@@ -79,7 +75,7 @@ def upload_file():
     df["Отклонение_минути"] = res[1]
 
     # 8) fix JSON (NaN is invalid JSON)
-    df = df.replace({pd.NA: None})
+    df = df.astype(object)
     df = df.where(pd.notna(df), None)
 
     return render_template("results.html")
