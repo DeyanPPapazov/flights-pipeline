@@ -24,12 +24,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const violationCount = document.getElementById("violation-count");
         const flsCount = document.getElementById("fls-count");
         const regulatedCount = document.getElementById("regulated-count");
+        const violationCountFromBG = document.getElementById("violation-count-fromBG");
 
         head.innerHTML = "";
         body.innerHTML = "";
 
         count.textContent = `Брой полети: ${rows.length}`;
         violationCount.textContent = `Брой нарушени полети: ${rows.filter(row => row["Нарушил"] === "Да").length}`;
+        violationCountFromBG.textContent = `Брой нарушени полети от България: ${rows.filter(row => row["Нарушил"] === "Да" && row["ADEP"].startsWith("LB")).length}`;
         flsCount.textContent = `Брой FLS полети: ${rows.filter(row => row["MSG"] === "FLS").length}`;
         regulatedCount.textContent = `Брой регулирани полети: ${rows.filter(row => row["REGUL+"] !== null && row["REGUL+"] !== "").length}`;
 
