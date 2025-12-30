@@ -1,11 +1,12 @@
 <html lang="en">
 <head>
     <title>Анализ на Полети</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-    <h1>Прикачи CSV файл с полети</h1>
+<body class = "centered-form">
+    <h1 class = "title">Прикачи CSV файл с полети</h1>
 
-    <form action="/upload" method="post" enctype="multipart/form-data">
+    <form class = "upload-form" action="/upload" method=  "post" enctype="multipart/form-data">
         <input type="file" name="file" required>
         <button type="submit">Анализирай</button>
     </form>
