@@ -69,8 +69,8 @@ def upload_file():
             return check_window(planned, actual)
         except:
             return ("Не", None)
-
-    res = df.apply(lambda r: safe_check(r["E/CTOT"], r["A/TTOT"]), axis=1, result_type="expand")
+    df_filtered = df.copy()[df["ADEP"].str.strip().str.startswith("LB")]
+    res = df_filtered.apply(lambda r: safe_check(r["E/CTOT"], r["A/TTOT"]), axis=1, result_type="expand")
     df["Нарушил"] = res[0]
     df["Отклонение_минути"] = res[1]
 
@@ -124,6 +124,7 @@ def api_filter():
     origin = request.args.get("origin")
     regulated = request.args.get("regulated")
     destination = request.args.get("destination")
+    violated = request.args.get("violated")
 
     filtered = df.copy()
 
@@ -137,6 +138,11 @@ def api_filter():
         filtered = filtered[
             filtered["REGUL+"].notna() & (filtered["REGUL+"] != "")
         ]
+    filtered = filtered.where(pd.notna(filtered), None)
+
+    if violated == "true":
+        filtered = filtered[filtered["Нарушил"] == "Да"]
+
     filtered = filtered.where(pd.notna(filtered), None)
     return jsonify({
         "columns": list(filtered.columns),
