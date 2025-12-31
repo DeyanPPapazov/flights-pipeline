@@ -125,6 +125,7 @@ def api_filter():
     regulated = request.args.get("regulated")
     destination = request.args.get("destination")
     violated = request.args.get("violated")
+    fls = request.args.get("fls")
 
     filtered = df.copy()
 
@@ -142,6 +143,9 @@ def api_filter():
 
     if violated == "true":
         filtered = filtered[filtered["Нарушил"] == "Да"]
+    
+    if fls == "true":
+        filtered = filtered[filtered["ADEP"].str.startswith("LB") & (filtered["MSG"] == "FLS")]
 
     filtered = filtered.where(pd.notna(filtered), None)
     return jsonify({

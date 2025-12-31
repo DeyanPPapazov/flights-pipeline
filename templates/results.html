@@ -9,46 +9,51 @@
 
 <div class="header-class">
     <h2>Анализ на полети</h2>
-    <a href="/">Прикачи нов файл</a>
+    <a class= "new-file" href="/">Прикачи нов файл</a>
 </div>
 
+<div class = "filters">
+    <label>Летище на излитане:</label>
+    <select id="origin">
+        <option value="">Всички</option>
+        <option value="LBSF">София - LBSF</option>
+        <option value="LBPD">Пловдив - LBPD</option>
+        <option value="LBBG">Бургас - LBBG</option>
+        <option value="LBWN">Варна - LBWN</option>
+        <option value="LBGO">Г. Оряховица - LBGO</option>
+        <option value="LTFM">Истанбул - LTFM</option>
+        <option value="LTFJ">Истанбул - LTFJ</option>]
+        <option value="LTAI">Анталия - LTAI</option>
+    </select>
 
-<label>Летище на излитане:</label>
-<select id="origin">
-    <option value="">Всички</option>
-    <option value="LBSF">София - LBSF</option>
-    <option value="LBPD">Пловдив - LBPD</option>
-    <option value="LBBG">Бургас - LBBG</option>
-    <option value="LBWN">Варна - LBWN</option>
-    <option value="LBGO">Г. Оряховица - LBGO</option>
-    <option value="LTFM">Истанбул - LTFM</option>
-    <option value="LTFJ">Истанбул - LTFJ</option>]
-    <option value="LTAI">Анталия - LTAI</option>
-</select>
+    <label>Летище на кацане:</label>
+    <select id="destination">
+        <option value="">Всички</option>
+        <option value="LBSF">София - LBSF</option>
+        <option value="LBPD">Пловдив - LBPD</option>
+        <option value="LBBG">Бургас - LBBG</option>
+        <option value="LBWN">Варна - LBWN</option>
+        <option value="LBGO">Г. Оряховица - LBGO</option>
+        <option value="LTFM">Истанбул - LTFM</option>
+        <option value="LTFJ">Истанбул - LTFJ</option>]
+        <option value="LTAI">Анталия - LTAI</option>
+    </select>
 
-<label>Летище на кацане:</label>
-<select id="destination">
-    <option value="">Всички</option>
-    <option value="LBSF">София - LBSF</option>
-    <option value="LBPD">Пловдив - LBPD</option>
-    <option value="LBBG">Бургас - LBBG</option>
-    <option value="LBWN">Варна - LBWN</option>
-    <option value="LBGO">Г. Оряховица - LBGO</option>
-    <option value="LTFM">Истанбул - LTFM</option>
-    <option value="LTFJ">Истанбул - LTFJ</option>]
-    <option value="LTAI">Анталия - LTAI</option>
-</select>
+    <label>
+        <input type="checkbox" id="regulated">
+        Само регулирани
+    </label>
 
-<label>
-    <input type="checkbox" id="regulated">
-    Само регулирани
-</label>
+    <label>
+        <input type="checkbox" id="violated">
+        Само Нарушени
+    </label>
 
-<label>
-    <input type="checkbox" id="violated">
-    Само Нарушени
-</label>
-
+    <label>
+        <input type="checkbox" id="fls">
+        Само FLS
+    </label>
+</div>
 <hr>
 <div style = "display: flex; align-items: center; gap: 50px;">
     <h3 id="count"></h3>
@@ -56,16 +61,8 @@
     <h3 id="fls-count"></h3>
     <h3 id="regulated-count"></h3>
     <div id="legend" style="margin-bottom: 10px;">
-    <span style="
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        background-color: #ffcccc;
-        border: 1px solid #999;
-        margin-right: 6px;
-        vertical-align: middle;
-    "></span>
-    <span>Нарушен полет</span>
+    <span class= "violation-legend"></span>
+    <span class = "violation-text">Нарушен полет</span>
     </div>
 </div>
 
