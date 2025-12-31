@@ -59,3 +59,25 @@
 .upload-form button:hover {
     background-color: #1f54c7;
 }
+
+.filters {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    font-size: 2.3vh;
+}
+
+.new-file, .violation-text {
+    font-size: 2.3vh;
+}
+
+.violation-legend {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background-color: #ffcccc;
+    border: 1px solid #999;
+    margin-right: 6px;
+    vertical-align: middle;
+}
