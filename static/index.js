@@ -5,12 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const destination = document.getElementById("destination").value;
         const regulated = document.getElementById("regulated").checked;
         const violated = document.getElementById("violated").checked;
+        const fls = document.getElementById("fls").checked;
 
         const params = new URLSearchParams({
             origin: origin,
             destination: destination,
             regulated: regulated,
-            violated: violated
+            violated: violated,
+            fls: fls
         });
 
         const response = await fetch("/api/filter?" + params.toString());
@@ -32,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         count.textContent = `Брой полети: ${rows.length}`;
         violationCountFromBG.textContent = `Брой нарушени полети от България: ${rows.filter(row => row["Нарушил"] === "Да" && row["ADEP"].startsWith("LB")).length}`;
-        flsCount.textContent = `Брой FLS полети: ${rows.filter(row => row["MSG"] === "FLS").length}`;
+        flsCount.textContent = `Брой FLS полети от България: ${rows.filter(row => row["MSG"] === "FLS" && row["ADEP"].startsWith("LB")).length}`;
         regulatedCount.textContent = `Брой регулирани полети: ${rows.filter(row => row["REGUL+"] !== null && row["REGUL+"] !== "").length}`;
 
         if (rows.length === 0) return;
@@ -53,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if(row["Нарушил"] === "Да") {
                 tr.style.backgroundColor = "#f8d7da"; // Light red for violations
             }
-            if(row["MSG"] === "FLS") {
+            if(row["MSG"] === "FLS" && row["ADEP"].startsWith("LB")) {
                 tr.style.fontWeight = "bold"; // Bold for FLS status
             }
             body.appendChild(tr);
@@ -64,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("regulated").addEventListener("change", loadData);
     document.getElementById("destination").addEventListener("change", loadData);
     document.getElementById("violated").addEventListener("change", loadData);
+    document.getElementById("fls").addEventListener("change", loadData);
 
     loadData();
 });
