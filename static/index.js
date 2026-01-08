@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
             violated: violated,
             fls: fls
         });
-
+    
         const response = await fetch("/api/filter?" + params.toString());
         const data = await response.json();
 
