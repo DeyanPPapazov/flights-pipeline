@@ -77,8 +77,8 @@ def upload_file():
     # 8) fix JSON (NaN is invalid JSON)
     df = df.astype(object)
     df = df.where(pd.notna(df), None)
-
-    return render_template("results.html")
+    filename = file.filename
+    return render_template("results.html", filename=filename)
 
 
 def parse_planned(planned_str):
