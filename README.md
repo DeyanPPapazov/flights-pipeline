@@ -99,3 +99,6 @@ Summary tiles at the top of the results page provide an immediate overview of th
 To help users identify critical data points quickly, the results table uses automated styling:
 * **Critical Violations:** Rows marked as "Violated" are highlighted with a **light red background**
 
+*Note: The pipeline was specialized to be used in Bulgaria and therefore is in Bulgarian language*
+
+![alt text](image.png)
